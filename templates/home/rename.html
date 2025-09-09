@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rename File - File Browser Pro</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --primary-color: #4361ee;
+      --secondary-color: #f8f9fa;
+      --accent-color: #3a0ca3;
+      --text-color: #2b2d42;
+      --light-border: #e9ecef;
+      --hover-color: #f1f3ff;
+    }
+    
+    body {
+      background-color: #f8fafc;
+      color: var(--text-color);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+    
+    .rename-container {
+      max-width: 600px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    
+    .rename-header {
+      background: linear-gradient(120deg, var(--primary-color), var(--accent-color));
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    
+    .rename-body {
+      padding: 2rem;
+    }
+    
+    .file-preview {
+      display: flex;
+      align-items: center;
+      background-color: #f9fafc;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .file-icon {
+      font-size: 2.5rem;
+      margin-right: 1rem;
+      color: var(--primary-color);
+    }
+    
+    .file-details {
+      flex: 1;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #495057;
+    }
+    
+    .form-control {
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      border: 2px solid #e9ecef;
+      transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.15);
+    }
+    
+    .btn {
+      border-radius: 8px;
+      font-weight: 500;
+      padding: 0.75rem 1.5rem;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(120deg, var(--primary-color), var(--accent-color));
+      border: none;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.25);
+    }
+    
+    .btn-secondary {
+      background-color: #f8f9fa;
+      color: #495057;
+      border: 1px solid #e9ecef;
+    }
+    
+    .btn-secondary:hover {
+      background-color: #e9ecef;
+      color: #495057;
+    }
+    
+    .current-file {
+      font-size: 0.9rem;
+      color: #6c757d;
+    }
+    
+    .file-size {
+      font-size: 0.85rem;
+      color: #6c757d;
+    }
+    
+    .breadcrumb {
+      background: none;
+      padding: 0 0 1rem 0;
+      margin: 0;
+    }
+    
+    .breadcrumb-item a {
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="rename-container">
+    <div class="rename-header">
+      <h3><i class="bi bi-pencil-square me-2"></i>Rename File</h3>
+    </div>
+    
+    <div class="rename-body">
+      <!-- Breadcrumb -->
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="bi bi-house-door"></i> Home</a></li>
+          <li class="breadcrumb-item active">Rename File</li>
+        </ol>
+      </nav>
+      
+      <!-- File Preview -->
+      <div class="file-preview">
+        <div class="file-icon">
+          <i class="bi bi-file-earmark-text"></i>
+        </div>
+        <div class="file-details">
+          <h5 class="mb-1">{{ obj.filename }}</h5>
+          <div class="file-size">
+            {% if obj.size %}
+              {{ obj.size|filesizeformat }} • 
+            {% endif %}
+            Uploaded: {{ obj.uploaded_at|date:"M j, Y" }}
+          </div>
+        </div>
+      </div>
+      
+      <!-- Rename Form -->
+      <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+          <label class="form-label" for="id_filename">New File Name</label>
+          <input 
+            type="text" 
+            name="filename" 
+            value="{{ form.filename.value }}" 
+            class="form-control" 
+            id="id_filename" 
+            required 
+            placeholder="Enter new file name"
+          >
+          {% if form.filename.errors %}
+            <div class="text-danger mt-1">
+              {% for error in form.filename.errors %}
+                {{ error }}
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="id_folder">Move to Folder (Optional)</label>
+          <select name="folder" class="form-select" id="id_folder">
+            <option value="">-- Root Directory --</option>
+            {% for folder in folders %}
+              <option value="{{ folder.id }}" {% if form.folder.value|stringformat:"s" == folder.id|stringformat:"s" %}selected{% endif %}>
+                {{ folder.name }}
+              </option>
+            {% endfor %}
+          </select>
+          {% if form.folder.errors %}
+            <div class="text-danger mt-1">
+              {% for error in form.folder.errors %}
+                {{ error }}
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        
+        <div class="d-flex gap-2 justify-content-end mt-4">
+          <a class="btn btn-secondary" href="{% url 'home' %}">
+            <i class="bi bi-x-circle me-1"></i> Cancel
+          </a>
+          <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check-circle me-1"></i> Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Focus on the filename input when page loads
+      document.getElementById('id_filename').focus();
+      
+      // Select the text in the input for easy editing
+      const filenameInput = document.getElementById('id_filename');
+      filenameInput.select();
+      
+      // Add help text for file naming
+      const helpText = document.createElement('small');
+      helpText.className = 'form-text text-muted mt-1';
+      helpText.textContent = 'Include the file extension (e.g., .txt, .jpg) to keep the file type.';
+      filenameInput.parentNode.appendChild(helpText);
+    });
+  </script>
+</body>
+</html>

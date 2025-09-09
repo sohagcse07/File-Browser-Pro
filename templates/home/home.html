@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Browser Pro</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --primary-color: #4361ee;
+      --secondary-color: #f8f9fa;
+      --accent-color: #3a0ca3;
+      --text-color: #2b2d42;
+      --light-border: #e9ecef;
+      --hover-color: #f1f3ff;
+    }
+    
+    body {
+      background-color: #f8fafc;
+      color: var(--text-color);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      background: linear-gradient(120deg, var(--primary-color), var(--accent-color));
+      color: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .sidebar {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      height: fit-content;
+    }
+    
+    .main-content {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    .folder-list .list-group-item {
+      border: none;
+      border-radius: 8px !important;
+      margin-bottom: 0.25rem;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+    
+    .folder-list .list-group-item:hover {
+      background-color: var(--hover-color);
+    }
+    
+    .folder-list .list-group-item.active {
+      background-color: var(--primary-color);
+    }
+    
+    .folder-list .list-group-item i {
+      margin-right: 0.5rem;
+    }
+    
+    .card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .card-body {
+      padding: 1.25rem;
+    }
+    
+    .table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    
+    .table th {
+      border-top: none;
+      font-weight: 600;
+      color: #6c757d;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background-color: #f8f9fa;
+    }
+    
+    .table td {
+      vertical-align: middle;
+      border-top: 1px solid var(--light-border);
+      padding: 1rem 0.75rem;
+    }
+    
+    .table tr:hover td {
+      background-color: var(--hover-color);
+    }
+    
+    .btn {
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    
+    .btn-sm {
+      padding: 0.25rem 0.75rem;
+      font-size: 0.8rem;
+    }
+    
+    .file-icon {
+      font-size: 1.5rem;
+      width: 32px;
+      text-align: center;
+    }
+    
+    .upload-area {
+      border: 2px dashed #dee2e6;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      background-color: #fafbff;
+    }
+    
+    .upload-area:hover {
+      border-color: var(--primary-color);
+      background-color: #f0f4ff;
+    }
+    
+    .stats-card {
+      text-align: center;
+      padding: 1rem;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+    
+    .stats-number {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+    
+    .stats-label {
+      font-size: 0.8rem;
+      color: #6c757d;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .breadcrumb {
+      background: none;
+      padding: 0;
+      margin-bottom: 1rem;
+    }
+    
+    .file-size-badge {
+      background-color: #e9ecef;
+      color: #495057;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    @media (max-width: 768px) {
+      .header h2 {
+        font-size: 1.5rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="mb-0"><i class="bi bi-folder-fill me-2"></i>File Browser Pro</h2>
+          <p class="mb-0 mt-1 opacity-75">Manage your files and folders with ease</p>
+        </div>
+        <div class="d-flex gap-3">
+          <div class="stats-card">
+            <div class="stats-number">{{ files|length }}</div>
+            <div class="stats-label">Files</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-number">{{ folders|length }}</div>
+            <div class="stats-label">Folders</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Left sidebar with folders -->
+      <div class="col-lg-3">
+        <div class="sidebar">
+          <h5 class="d-flex align-items-center mb-3">
+            <i class="bi bi-folders me-2"></i> Folders
+          </h5>
+          
+          <nav class="folder-list">
+            <ul class="list-group">
+              <a href="{% url 'home' %}" 
+                 class="list-group-item list-group-item-action d-flex align-items-center {% if not selected_folder %}active{% endif %}">
+                 <i class="bi bi-collection-fill"></i> All Files
+              </a>
+              {% for folder in folders %}
+                <a href="?folder={{ folder.id }}" 
+                   class="list-group-item list-group-item-action d-flex align-items-center {% if selected_folder|stringformat:'s' == folder.id|stringformat:'s' %}active{% endif %}">
+                  <i class="bi bi-folder-fill"></i> {{ folder.name }}
+                </a>
+              {% empty %}
+                <li class="list-group-item text-center py-4">
+                  <i class="bi bi-folder-x d-block" style="font-size: 2rem; color: #dee2e6;"></i>
+                  <span class="d-block mt-2 text-muted">No folders</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </nav>
+
+          <!-- Create Folder Form -->
+          <div class="mt-4">
+            <h6 class="mb-3">Create New Folder</h6>
+            <form method="post" action="{% url 'create_folder' %}">
+              {% csrf_token %}
+              <div class="input-group">
+                <input name="name" class="form-control" placeholder="Folder name" required>
+                <button class="btn btn-primary" type="submit">
+                  <i class="bi bi-plus-circle"></i>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right main content area -->
+      <div class="col-lg-9">
+        <div class="main-content">
+          <!-- Breadcrumb -->
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+              {% if selected_folder %}
+                <li class="breadcrumb-item active" aria-current="page">{{ selected_folder.name }}</li>
+              {% else %}
+                <li class="breadcrumb-item active" aria-current="page">All Files</li>
+              {% endif %}
+            </ol>
+          </nav>
+
+          <!-- Upload section -->
+          <div class="card mb-4">
+            <div class="card-body">
+              <h5 class="card-title d-flex align-items-center">
+                <i class="bi bi-cloud-arrow-up-fill me-2"></i> Upload Files
+              </h5>
+              
+              <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="upload-area mb-3">
+                  <i class="bi bi-cloud-arrow-up" style="font-size: 2rem; color: #adb5bd;"></i>
+                  <p class="text-muted mt-2">Drag & drop files here or click to browse</p>
+                  {{ upload_form.file }}
+                </div>
+                
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <label class="form-label">Select Folder (optional)</label>
+                    <select name="folder" class="form-select">
+                      <option value="">-- Root Directory --</option>
+                      {% for folder in folders %}
+                        <option value="{{ folder.id }}" {% if selected_folder|stringformat:"s" == folder.id|stringformat:"s" %}selected{% endif %}>
+                          {{ folder.name }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-md-6 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" type="submit">
+                      <i class="bi bi-upload me-1"></i> Upload Files
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Search and filter section -->
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <form method="get" class="w-75">
+              <div class="input-group">
+                <span class="input-group-text bg-transparent">
+                  <i class="bi bi-search"></i>
+                </span>
+                <input type="text" name="q" class="form-control" placeholder="Search files..." value="{{ q }}">
+                <button class="btn btn-outline-secondary" type="submit">Search</button>
+              </div>
+            </form>
+            
+            <div class="dropdown">
+              <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-sort-down"></i> Sort
+              </button>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="?sort=name">By Name</a></li>
+                <li><a class="dropdown-item" href="?sort=date">By Date</a></li>
+                <li><a class="dropdown-item" href="?sort=size">By Size</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Files table -->
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th width="50px"></th>
+                  <th>Name</th>
+                  <th width="120px">Size</th>
+                  <th width="160px">Uploaded</th>
+                  <th width="150px">Folder</th>
+                  <th width="200px">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for f in files %}
+                <tr>
+                  <td class="file-icon">{{ f.icon }}</td>
+                  <td>
+                    <div class="fw-medium">{{ f.display_name|default:f.filename }}</div>
+                    <div class="text-muted small">{{ f.filename }}</div>
+                  </td>
+                  <td>
+                    <span class="file-size-badge">{{ f.size_kb }} KB</span>
+                  </td>
+                  <td>
+                    <div class="small">{{ f.uploaded_at|date:"M j, Y" }}</div>
+                    <div class="text-muted smaller">{{ f.uploaded_at|date:"H:i" }}</div>
+                  </td>
+                  <td>
+                    {% if f.folder %}
+                      <span class="badge bg-light text-dark">
+                        <i class="bi bi-folder me-1"></i> {{ f.folder.name }}
+                      </span>
+                    {% else %}
+                      <span class="text-muted">—</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="action-buttons">
+                      <a href="{{ f.file.url }}" target="_blank" class="btn btn-sm btn-success">
+                        <i class="bi bi-eye"></i>
+                      </a>
+                      <a href="{% url 'rename_file' f.pk %}" class="btn btn-sm btn-warning">
+                        <i class="bi bi-pencil"></i>
+                      </a>
+                      <form method="post" action="{% url 'delete_file' f.pk %}" onsubmit="return confirmDelete();">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-danger">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                      <a href="{{ f.file.url }}" download class="btn btn-sm btn-info">
+                        <i class="bi bi-download"></i>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="6" class="text-center py-5">
+                      <i class="bi bi-file-earmark-x" style="font-size: 3rem; color: #dee2e6;"></i>
+                      <p class="mt-3 text-muted">No files found</p>
+                      {% if q %}
+                        <a href="?" class="btn btn-sm btn-outline-primary mt-2">Clear search</a>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Pagination (if implemented in backend) -->
+          {% if files.has_other_pages %}
+          <nav aria-label="File pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+              {% if files.has_previous %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ files.previous_page_number }}{% if selected_folder %}&folder={{ selected_folder.id }}{% endif %}{% if q %}&q={{ q }}{% endif %}">Previous</a>
+                </li>
+              {% else %}
+                <li class="page-item disabled">
+                  <span class="page-link">Previous</span>
+                </li>
+              {% endif %}
+              
+              {% for i in files.paginator.page_range %}
+                {% if files.number == i %}
+                  <li class="page-item active">
+                    <span class="page-link">{{ i }}</span>
+                  </li>
+                {% else %}
+                  <li class="page-item">
+                    <a class="page-link" href="?page={{ i }}{% if selected_folder %}&folder={{ selected_folder.id }}{% endif %}{% if q %}&q={{ q }}{% endif %}">{{ i }}</a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+              
+              {% if files.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ files.next_page_number }}{% if selected_folder %}&folder={{ selected_folder.id }}{% endif %}{% if q %}&q={{ q }}{% endif %}">Next</a>
+                </li>
+              {% else %}
+                <li class="page-item disabled">
+                  <span class="page-link">Next</span>
+                </li>
+              {% endif %}
+            </ul>
+          </nav>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function confirmDelete() {
+      return confirm("Are you sure you want to delete this file? This action cannot be undone.");
+    }
+    
+    // Add some interactive features
+    document.addEventListener('DOMContentLoaded', function() {
+      // Make the entire table row clickable for the view action
+      document.querySelectorAll('tbody tr').forEach(row => {
+        row.addEventListener('click', (e) => {
+          // Don't trigger if clicking on actions or links
+          if (!e.target.closest('.action-buttons') && !e.target.closest('a')) {
+            const viewBtn = row.querySelector('.btn-success');
+            if (viewBtn) viewBtn.click();
+          }
+        });
+      });
+      
+      // Enhance file input in upload area
+      const fileInput = document.querySelector('input[type="file"]');
+      const uploadArea = document.querySelector('.upload-area');
+      
+      if (fileInput && uploadArea) {
+        uploadArea.addEventListener('click', () => {
+          fileInput.click();
+        });
+        
+        fileInput.addEventListener('change', () => {
+          if (fileInput.files.length > 0) {
+            uploadArea.innerHTML = `
+              <i class="bi bi-file-earmark-arrow-up" style="font-size: 2rem; color: #4361ee;"></i>
+              <p class="text-primary mt-2">${fileInput.files.length} file(s) selected</p>
+            `;
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
